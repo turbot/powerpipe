@@ -1,3 +1,7 @@
+## [1.9.1] - 2026-12-01
+
+This release changes only internal code, with nothing a user sees.
+
 ## [1.9.0] - 2026-11-24
 
 ### Security
