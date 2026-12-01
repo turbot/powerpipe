@@ -5,6 +5,7 @@
   "tools": ["go", "node", "yarn"],
   "secrets": {},
   "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router" },
+  "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
       "when": "mon week 3",
