@@ -19,7 +19,7 @@ The central weekly start files a prep job (an issue labelled `agent:release`) wh
 one sooner with the `release:now` label on a PR into `develop`. Dependency bumps alone start nothing, unless one fixes an
 advisory.
 
-Write the prep file with the skill the prep job names, for the commit it names. Then run `shipyard-release.yml` on
+Write the prep file with the skill the prep job names, for the commit it names. Then a person runs `shipyard-release.yml` on
 `develop` with the action `prep`, and `args` one JSON object with the commit (the full id) and the prep file:
 
 ```bash
