@@ -124,7 +124,7 @@
   },
   "packageManager": "yarn@4.5.3",
   "resolutions": {
-    "cross-spawn": "7.0.5",
+    "cross-spawn": "7.1.0",
     "minimatch": "3.1.4",
     "node-forge": "1.4.0",
     "nth-check": "2.0.1",
