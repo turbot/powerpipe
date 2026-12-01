@@ -1,0 +1,57 @@
+# How Shipyard releases Powerpipe. It is a Go CLI: the release PR's merge builds it, then the tag publishes the GitHub
+# Release with its files, writes the Homebrew formula and the powerpipe.io changelog page, and starts the distro test.
+kind: go-cli
+cadence: weekly
+product: Powerpipe
+build:
+  # The darwin and linux binaries link with CGO, cross-compiled in this image.
+  cgo: true
+  image: ghcr.io/turbot/goreleaser-cross:gcc13-osxcross-20251006102018
+  # The linux-arm64 CGO binary links only on an arm machine.
+  runner: ubuntu-24.04-arm
+  platform: linux/arm64
+  # The dashboard UI, built into the archive the binary embeds, before the tests and the build.
+  make: dashboard_assets_archive
+  # The Go unit tests and the dashboard UI's unit tests.
+  test: release_test
+homebrew:
+  desc: Dashboards for DevOps. Visualize cloud configurations. Assess security posture against a massive library of benchmarks. Build custom dashboards with code.
+  versioned: true
+ask:
+  channel: "#powerpipe"
+announce:
+  page:
+    repo: turbot/powerpipe.io
+    path: content/changelog/powerpipe-cli-v{dashed}.md
+    frontMatter:
+      title: "{title}"
+      publishedAt: "{date}"
+      permalink: powerpipe-cli-v{dashed}
+      tags: cli
+# The install test on four Linux distros, started with the tag once the Release is published.
+afterShip:
+  - 12-test-post-release-linux-distros.yaml
+# The acceptance suite in the `ci` workflow takes about 11 minutes.
+checkWaitMinutes: 25
+notShipped:
+  - .ai/
+  - .claude/
+  - .github/
+  - images/
+  - tests/
+  - "**/*_test.go"
+  - "ui/dashboard/**/*.stories.js"
+  - "ui/dashboard/**/*.stories.tsx"
+  - "ui/dashboard/**/*.test.js"
+  - "ui/dashboard/**/*.test.ts"
+  - "ui/dashboard/**/*.test.tsx"
+  - ui/dashboard/README.md
+  - ui/dashboard/spec.md
+  - .golangci.yml
+  - .gitignore
+  - .gitmodules
+  - CLAUDE.md
+  - README.md
+  - scripts/linux_container_info.sh
+  - scripts/prepare_*.sh
+  - scripts/smoke_test.sh
