@@ -4,7 +4,8 @@
   "platforms": ["darwin", "linux"],
   "tools": ["go", "node", "yarn"],
   "secrets": {},
-  "releasePr": { "workflow": "release.yml", "base": "main" },
+  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router" },
+  "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
       "when": "mon week 3",
