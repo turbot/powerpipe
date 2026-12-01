@@ -144,7 +144,7 @@
     "ws@^8.2.3": "8.21.1",
     "mdast-util-to-hast": "13.2.1",
     "on-headers": "1.1.0",
-    "tar": "7.5.22",
+    "tar": "8.0.0",
     "flatted": "3.4.2",
     "svgo": "2.8.4",
     "underscore": "1.13.8",
