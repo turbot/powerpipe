@@ -4,6 +4,18 @@
   "platforms": ["darwin", "linux"],
   "tools": ["go", "node", "yarn"],
   "secrets": {},
+  "merge": {
+    "personPaths": [
+      ".github/**",
+      ".claude/**",
+      "CLAUDE.md",
+      ".epics/*/epic.md",
+      ".epics/*/decisions.md",
+      ".epics/*/design/**",
+      ".goreleaser.yml",
+      "scripts/install.sh"
+    ]
+  },
   "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router" },
   "releasePrep": { "via": "router" },
   "chores": {
