@@ -1,0 +1,21 @@
+# Dependabot version updates for Turbot's own Go modules only. Third-party
+# updates are left to the fleet's dependencies chore.
+version: 2
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "daily"
+    # An update to a module outside github.com/turbot/ never opens a PR.
+    # dependency-type "all" also covers indirect ones such as pipes-sdk-go.
+    allow:
+      - dependency-name: "github.com/turbot/*"
+        dependency-type: "all"
+    # Modules released on the same day arrive in one PR.
+    groups:
+      turbot-modules:
+        patterns:
+          - "github.com/turbot/*"
+    commit-message:
+      prefix: "chore(deps)"
