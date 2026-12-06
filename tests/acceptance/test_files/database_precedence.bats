@@ -281,8 +281,8 @@ EOF
   run powerpipe query run query.pipes_workspace_query --output csv --pipes-token $SPIPETOOLS_TOKEN
   echo $output
 
-  # check output that the pipes workspace is queried
-  assert_output --partial "turbot-silverwater"
+  # check output that the pipes workspace is queried (its own net_cli connection row, needing no cloud account)
+  assert_output --partial "net_cli"
 }
 
 # database specified in mod definition through a var
@@ -298,7 +298,7 @@ EOF
   echo $output
 
   # check output that the pipes workspace specified through default value of variable in mod is used
-  assert_output --partial "turbot-silverwater"
+  assert_output --partial "net_cli"
 }
 
 # database specified in mod definition through a var
@@ -315,7 +315,7 @@ EOF
   echo $output
 
   # check output that the pipes workspace specified through --var in mod is used
-  assert_output --partial "turbot-silverwater"
+  assert_output --partial "net_cli"
 }
 
 # database specified in resource

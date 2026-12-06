@@ -1,5 +1,5 @@
 query "pipes_workspace_query" {
   sql = <<-EOQ
-    select account_aliases from all_aws.aws_account;
+    select name from steampipe_connection where name = 'net_cli';
   EOQ
 }
