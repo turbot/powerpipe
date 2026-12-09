@@ -328,6 +328,31 @@ jobs:
         run: |
           steampipe service stop
 
+  # The one check a release waits for. .github/shipyard.yml names it in `greenCheck` (keep the
+  # two names the same): the release start files its job at the newest develop commit where
+  # this check passed, skips a commit where it failed or has not reported, and starts nothing
+  # when no commit since the last release passed.
+  #
+  # It passes only when every cloud_test block passed. A block that failed, was cancelled or
+  # never ran (the build failed, so cloud_test was skipped) fails it, so a commit with no cloud
+  # result never counts as green. No path filter or other condition may skip it on a push to
+  # develop: a commit with no report holds every release.
+  cloud_tests_result:
+    name: cloud-tests
+    needs: cloud_test
+    if: ${{ always() && github.event_name == 'push' && github.ref_type == 'branch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every cloud test block passed
+        env:
+          CLOUD_TEST_RESULT: ${{ needs.cloud_test.result }}
+        run: |
+          echo "cloud_test result: $CLOUD_TEST_RESULT"
+          if [ "$CLOUD_TEST_RESULT" != "success" ]; then
+            echo "::error::the cloud tests did not all pass ($CLOUD_TEST_RESULT): no release starts from this commit"
+            exit 1
+          fi
+
   cleanup:
     # let's clean up the artifacts.
     # incase this step isn't reached,
