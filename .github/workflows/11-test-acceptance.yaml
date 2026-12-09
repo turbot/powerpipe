@@ -6,19 +6,25 @@ on:
       - v*
     branches:
       - main
+      # A merge to develop runs only the build and the cloud tests: its pull request ran the rest.
+      - develop
   workflow_dispatch:
   # Pull requests run this through 09-ci.yaml (workflow_call above), so each job runs once per PR.
+  #
+  # The Pipes token (SPIPETOOLS_TOKEN) reaches only the cloud_test job, from the `cloud-tests`
+  # environment, which only develop and main can use. Every other job runs without it, so on a
+  # pull request the tests that use Turbot Pipes skip.
 
 permissions:
   contents: read
 
 env:
   POWERPIPE_UPDATE_CHECK: false
-  SPIPETOOLS_TOKEN: ${{ secrets.SPIPETOOLS_TOKEN }}
 
 jobs:
   dashboard_tests:
     name: Dashboard UI Tests
+    if: ${{ github.event_name != 'push' || github.ref != 'refs/heads/develop' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -50,7 +56,7 @@ jobs:
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           path: powerpipe
-          ref: ${{ github.event.ref }}
+          # no ref: the run's own commit (github.sha), not the tip of a branch a later push moves
 
       - name: Checkout Pipe Fittings Components repository
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -118,6 +124,7 @@ jobs:
   acceptance_test:
     name: Test
     needs: goreleaser
+    if: ${{ github.event_name != 'push' || github.ref != 'refs/heads/develop' }}
     strategy:
       fail-fast: false
       matrix:
@@ -134,11 +141,13 @@ jobs:
           - "var_resolution"
           - "params_and_args"
           # Publishes snapshots to turbot-ops/clitesting. 13-clean-ci-snapshots.yaml
-          # deletes the ones a test leaves behind (#1106).
+          # deletes the ones a test leaves behind (#1106). Its tests skip here, with no
+          # Pipes token; cloud_test runs them.
           - "snapshot"
           - "snapshot_cleanup"
           - "snapshot_delete"
           - "dashboard_parsing_validation"
+          # Its Pipes tests skip here, with no token; cloud_test runs them.
           - "database_precedence"
           - "tag_filtering"
           - "config_precedence"
@@ -150,7 +159,6 @@ jobs:
         with:
           submodules: true
           path: powerpipe
-          ref: ${{ github.event.ref }}
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -239,6 +247,87 @@ jobs:
         run: |
           steampipe service stop
 
+  # The tests that use Turbot Pipes, on the commit of each push to develop (a merged pull
+  # request) and to main. Only this job gets the Pipes token, from the `cloud-tests`
+  # environment, which only develop and main can use, so the token reaches only reviewed
+  # code. A run from a v* tag leaves it out: the push to main already ran these tests.
+  # A failure here is a red check on the commit.
+  cloud_test:
+    name: Cloud test
+    needs: goreleaser
+    if: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
+    environment: cloud-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        # The test files with tests that use Turbot Pipes. A key of its own: run-docker.sh
+        # reads the test files it runs from acceptance_test's matrix by the key's name.
+        cloud_block:
+          - "snapshot"
+          - "database_precedence"
+    runs-on: ubuntu-latest
+    steps:
+      # The test files skip their Pipes tests when the token is empty, and this job would
+      # pass having tested nothing.
+      - name: Fail when the Pipes token is missing
+        env:
+          SPIPETOOLS_TOKEN: ${{ secrets.SPIPETOOLS_TOKEN }}
+        run: |
+          if [ -z "$SPIPETOOLS_TOKEN" ]; then
+            echo "::error::SPIPETOOLS_TOKEN is empty: set it in the cloud-tests environment"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          submodules: true
+          path: powerpipe
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.26.11
+          cache: false
+
+      - name: Download Linux Build Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-artifact-linux
+          path: ~/artifacts
+
+      - name: Extract Linux Artifacts and Install Binary
+        run: |
+          mkdir ~/build
+          tar -xf ~/artifacts/linux.tar.gz -C ~/build
+          echo "$HOME/build" >> "$GITHUB_PATH"
+
+      - name: Install Steampipe
+        run: |
+          sudo /bin/sh -c "$(curl -fsSL https://steampipe.io/install/steampipe.sh)"
+          steampipe -v
+
+      - name: Go install jd
+        run: |
+          go install github.com/josephburnett/jd@latest
+
+      - name: Start steampipe service
+        run: |
+          steampipe service start
+
+      - name: Run Test Suite
+        timeout-minutes: 15
+        env:
+          SPIPETOOLS_TOKEN: ${{ secrets.SPIPETOOLS_TOKEN }}
+          CLOUD_BLOCK: ${{ matrix.cloud_block }}
+        run: |
+          chmod +x "$GITHUB_WORKSPACE/powerpipe/tests/acceptance/run.sh"
+          "$GITHUB_WORKSPACE/powerpipe/tests/acceptance/run.sh" "$CLOUD_BLOCK.bats"
+
+      - name: Stop steampipe service
+        if: ${{ always() }}
+        run: |
+          steampipe service stop
+
   cleanup:
     # let's clean up the artifacts.
     # incase this step isn't reached,
@@ -246,8 +335,10 @@ jobs:
     # refer:
     #   https://docs.github.com/en/actions/configuring-and-managing-workflows/persisting-workflow-data-using-artifacts#downloading-and-deleting-artifacts-after-a-workflow-run-is-complete
     name: Clean Up Artifacts
-    needs: acceptance_test
-    if: ${{ needs.acceptance_test.result == 'success' }}
+    needs: [acceptance_test, cloud_test]
+    # once the test jobs that ran have all passed: a push to develop runs only cloud_test,
+    # a pull request or a tag only acceptance_test, a push to main both
+    if: ${{ !cancelled() && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-latest
     steps:
       - name: Clean up Linux Build

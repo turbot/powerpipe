@@ -5,6 +5,10 @@ name: "09 - CI"
 # cancelled, and passes when one was skipped on purpose (a path filter).
 # Add a new PR check as a job here (or inside a workflow called from here) and
 # list it in the `ci` job's `needs`.
+#
+# No job here gets a repo secret: a pull request's workflows run before anyone reviews
+# them. The cloud tests that need the Pipes token run after the merge, in the
+# `cloud-tests` environment (the `cloud_test` job of 11-test-acceptance.yaml).
 on:
   pull_request:
   # A release PR's record starts this by hand when the PR tests did not run on its head.
@@ -17,12 +21,10 @@ jobs:
   lint:
     name: lint
     uses: ./.github/workflows/10-test-lint.yaml
-    secrets: inherit
 
   acceptance:
     name: acceptance
     uses: ./.github/workflows/11-test-acceptance.yaml
-    secrets: inherit
 
   ci:
     name: ci
