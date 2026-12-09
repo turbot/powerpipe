@@ -108,7 +108,7 @@ Output format: TAP (Test Anything Protocol).
 
 - **Steampipe service** must be running (`run-docker.sh` and `run-local.sh` handle this automatically)
 - Required CLI tools: `jq`, `jd` (JSON diff), `sed`, `openssl`, `cksum`, and standard Unix tools
-- Optional (CI): `SPIPETOOLS_PG_CONN_STRING`, `SPIPETOOLS_TOKEN` environment variables
+- Optional (CI): `SPIPETOOLS_PG_CONN_STRING`, `SPIPETOOLS_TOKEN` environment variables. Without `SPIPETOOLS_TOKEN` the tests that use Turbot Pipes (in `snapshot.bats` and `database_precedence.bats`) skip, as they do on every pull request; the `cloud_test` job of `11-test-acceptance.yaml` runs them after a merge to `develop` and on each push to `main`, with the token from the `cloud-tests` environment
 
 ### Test Configuration
 

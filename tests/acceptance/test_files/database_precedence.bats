@@ -1,9 +1,9 @@
 load "$LIB_BATS_ASSERT/load.bash"
 load "$LIB_BATS_SUPPORT/load.bash"
 
-# These set of tests are skipped locally
-# To run these tests locally set the SPIPETOOLS_TOKEN env var.
-# These tests will be skipped locally unless the below env var is set.
+# These tests query a Turbot Pipes workspace and skip unless the SPIPETOOLS_TOKEN env var is
+# set: locally, and on every pull request, whose jobs get no secret. CI runs them after a
+# merge, in the cloud_test job of .github/workflows/11-test-acceptance.yaml.
 # The "permitted root paths" tests at the end of the file use only local files,
 # so they run without the token.
 

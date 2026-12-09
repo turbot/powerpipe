@@ -10,8 +10,8 @@
 #
 # ACCEPTANCE_JOBS     how many test files run at the same time (default: FLEET_CPU_SHARE, or 4)
 # ACCEPTANCE_LOG_DIR  where the log of each test file goes (default: a new temporary directory)
-# SPIPETOOLS_TOKEN    passed to the tests if set, as in CI; without it the tests that use
-#                     Turbot Pipes skip
+# SPIPETOOLS_TOKEN    passed to the tests if set, as CI's cloud_test job does after a merge;
+#                     without it the tests that use Turbot Pipes skip, as on a pull request
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
