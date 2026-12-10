@@ -1,4 +1,4 @@
-name: "12 - Test: Linux Distros (Post-release)"
+name: "Test shipped: Linux Distros"
 
 on:
   workflow_dispatch:

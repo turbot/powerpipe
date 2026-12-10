@@ -30,6 +30,14 @@ release_test:
 	go test ./...
 	cd ui/dashboard && CI=true corepack yarn test --watchAll=false
 
+# Runs the post-release test (.github/workflows/test-shipped.yml) for a released version: make test-shipped VERSION=1.6.1
+# (or v1.6.1). The workflow downloads that release's Linux archives and installs them on each distro. It runs on GitHub,
+# so `gh` must be logged in; the workflow file must be on the default branch.
+.PHONY: test-shipped
+test-shipped:
+	@test -n "$(VERSION)" || { echo "usage: make test-shipped VERSION=<released version, e.g. 1.6.1>" >&2; exit 1; }
+	gh workflow run test-shipped.yml --repo turbot/powerpipe -f version=v$(patsubst v%,%,$(VERSION))
+
 .PHONY: all
 all:
 	$(MAKE) build
