@@ -322,7 +322,7 @@ Uncomment for local development against `../pipe-fittings`. **Re-comment before 
 - **Main branch**: `main` takes release PRs only (`release/<version>` → `main`)
 - **PR titles**: End with `closes #XXXX` for bug fixes
 - **Changelog line**: every PR into `develop` that changes a shipped file carries one `Changelog:` line in its body (the `shipyard/changelog-line` status, which `shipyard-pr.yml` posts). Files that ship nothing are listed in `.github/shipyard.yml` (`notShipped`)
-- **PR checks**: `09-ci.yaml` runs the lint and acceptance tests on every PR. Its `ci` job and `shipyard/changelog-line` are the two checks `develop` requires. Add a new test check as a job there and list it in the `ci` job's `needs`
+- **PR checks**: `test-pr.yml` runs the lint and acceptance tests on every PR. Its `ci` job and `shipyard/changelog-line` are the two checks `develop` requires today; its `test-pr` job posts the same result and `ci` follows it. Add a new test check as a job there and list it in the `test-pr` job's `needs`. `make test-pr` runs the same checks on a laptop (needs Docker and `golangci-lint`)
 - **Cloud tests**: a PR's jobs get no repo secret, so the tests in `snapshot.bats` and `database_precedence.bats` that use Turbot Pipes skip on a PR. The `cloud_test` job of `11-test-acceptance.yaml` runs them on each push to `develop` and `main`, with `SPIPETOOLS_TOKEN` from the `cloud-tests` environment (only `develop` and `main` can use it); a failure there is a red check on the commit, not on the PR. The scheduled snapshot cleanup (`13-clean-ci-snapshots.yaml`) uses that environment too
 - **Small PRs**: One logical change per PR
 

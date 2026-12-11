@@ -9,7 +9,7 @@ on:
       # A merge to develop runs only the build and the cloud tests: its pull request ran the rest.
       - develop
   workflow_dispatch:
-  # Pull requests run this through 09-ci.yaml (workflow_call above), so each job runs once per PR.
+  # Pull requests run this through test-pr.yml (workflow_call above), so each job runs once per PR.
   #
   # The Pipes token (SPIPETOOLS_TOKEN) reaches only the cloud_test job, from the `cloud-tests`
   # environment, which only develop and main can use. Every other job runs without it, so on a
