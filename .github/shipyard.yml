@@ -1,5 +1,6 @@
 # How Shipyard releases Powerpipe. It is a Go CLI: the release PR's merge builds it, then the tag publishes the GitHub
-# Release with its files, writes the Homebrew formula and the powerpipe.io changelog page, and starts the distro test.
+# Release with its files, writes the Homebrew formula and the powerpipe.io changelog page, and runs
+# the post-release test (.github/workflows/test-shipped.yml) with the release's version.
 kind: go-cli
 cadence: weekly
 product: Powerpipe
@@ -28,9 +29,6 @@ announce:
       publishedAt: "{date}"
       permalink: powerpipe-cli-v{dashed}
       tags: cli
-# The install test on four Linux distros, started with the tag once the Release is published.
-afterShip:
-  - 12-test-post-release-linux-distros.yaml
 # The acceptance suite in the `test-pr` workflow takes about 11 minutes.
 checkWaitMinutes: 25
 notShipped:

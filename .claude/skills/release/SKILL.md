@@ -48,7 +48,7 @@ ship (build at the merge) ──► tag (tag, GitHub Release with the archives)
                                 ├──► merge-back (PR from main into develop) ──► announce
                                 ├──► homebrew (turbot/homebrew-tap: powerpipe.rb and powerpipe@<version>.rb)
                                 ├──► page (turbot/powerpipe.io: content/changelog/powerpipe-cli-v<x-y-z>.md)
-                                └──► afterShip: 12 - Test: Linux Distros (Post-release), with the tag
+                                └──► test-shipped.yml: Test shipped: Linux Distros, with the tag
 ```
 
 ```bash
