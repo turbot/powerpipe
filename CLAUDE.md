@@ -321,7 +321,7 @@ Uncomment for local development against `../pipe-fittings`. **Re-comment before 
 - **Base branch**: `develop` for all work
 - **Main branch**: `main` takes release PRs only (`release/<version>` → `main`)
 - **PR titles**: End with `closes #XXXX` for bug fixes
-- **Changelog line**: every PR into `develop` that changes a shipped file carries one `Changelog:` line in its body (the `shipyard/changelog-line` status, which `shipyard-pr.yml` posts). Files that ship nothing are listed in `.github/release.json` (`notShipped`)
+- **Changelog line**: every PR into `develop` that changes a shipped file carries one `Changelog:` line in its body (the `shipyard/changelog-line` status, which `shipyard-pr.yml` posts). Files that ship nothing are listed in `.github/shipyard.yml` (`notShipped`)
 - **PR checks**: `09-ci.yaml` runs the lint and acceptance tests on every PR. Its `ci` job and `shipyard/changelog-line` are the two checks `develop` requires. Add a new test check as a job there and list it in the `ci` job's `needs`
 - **Small PRs**: One logical change per PR
 
@@ -340,7 +340,7 @@ Uncomment for local development against `../pipe-fittings`. **Re-comment before 
 
 ## Release Process
 
-Releases go through Turbot's shared release workflows (turbot/shipyard-workflows, called at `v0`). Nobody types a version, pushes a tag or edits `CHANGELOG.md` by hand. The prep job that the start files names the skill that writes the release's prep file.
+Releases go through Turbot's shared release workflows (turbot/shipyard-workflows, called at `v0`) by one config file and one fixed workflow. Nobody types a version, pushes a tag or edits `CHANGELOG.md` by hand. The prep job that the start files names the skill that writes the release's prep file.
 
 ```
 develop ──► start (weekly, or by hand) ──► prep file ──► cut: release/<version> + CHANGELOG section
@@ -348,15 +348,16 @@ develop ──► start (weekly, or by hand) ──► prep file ──► cut: 
                          release PR into main ◄───────────────┘  tested build, record, Slack ask in #powerpipe
                               │ 1 approval (turbot/pipelings-release-approvers), merge commit
                               ▼
-ship.yml: build ──► tag + GitHub Release + merge-back of main into develop
+merge to main: build ──► tag + GitHub Release ──► merge-back of main into develop
                          │
                          ├──► Homebrew formula
                          ├──► powerpipe.io changelog page
                          └──► Linux distro test
 ```
 
-- `.github/release.json`: product, `notShipped`, the start, the ask channel and the changelog page.
-- `.github/workflows/`: `release-start.yml`, `prep.yml`, `release.yml` (the cut), `release-pr.yml` (results and record), `ask.yml`, `ship.yml`, `announce.yml`, and `shipyard-pr.yml` (the Changelog line check, the same file in every Shipyard repo).
+- `.github/shipyard.yml`: the whole release config: the kind (`go-cli`), the weekly cadence, the build (CGO image, arm runner, make targets), Homebrew, `notShipped`, the ask channel, the changelog page and the distro test after the ship.
+- `.github/workflows/shipyard-release.yml` runs every release step (prep and cut, the release PR's tests and record, the ask, the ship, tag, Homebrew, page and announcement). `shipyard-pr.yml` is the Changelog line check. Both are the same in every Shipyard repo: never edit them.
+- The weekly start is central: no workflow here starts a release. It files the prep job when a shipped change waits. To start one sooner, a person adds the `release:now` label to a PR into `develop`, before it merges or within 3 hours after.
 - The release build runs `make dashboard_assets_archive` (the UI, built into `internal/dashboardassets/assets.tar.gz`) before goreleaser, and the release PR's tests run `make release_test`.
-- A release that merged but did not ship (its ship job broke) is finished by a re-ship: `release.yml` with `reship` and `fixes`.
+- A release that merged but did not ship (its ship job broke) is finished by a re-ship: `shipyard-release.yml` with the action `reship`.
 - The `.claude/skills/release` skill has the steps.

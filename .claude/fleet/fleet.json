@@ -4,7 +4,20 @@
   "platforms": ["darwin", "linux"],
   "tools": ["go", "node", "yarn"],
   "secrets": {},
-  "releasePr": { "workflow": "release.yml", "base": "main" },
+  "merge": {
+    "personPaths": [
+      ".github/**",
+      ".claude/**",
+      "CLAUDE.md",
+      ".epics/*/epic.md",
+      ".epics/*/decisions.md",
+      ".epics/*/design/**",
+      ".goreleaser.yml",
+      "scripts/install.sh"
+    ]
+  },
+  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router" },
+  "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
       "when": "mon week 3",
@@ -14,13 +27,9 @@
         "mod install from git (internal/cmd/mod.go)",
         "Pipes login and token handling (internal/cmd/login.go)",
         "dashboard UI rendering of query results (ui/dashboard/src)"
-      ],
-      "off": true
+      ]
     },
     "secret-scan": {
-      "off": true
-    },
-    "dependabot-cant-fix": {
       "off": true
     }
   }
