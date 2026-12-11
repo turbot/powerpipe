@@ -32,7 +32,7 @@ announce:
 # A release starts only from a develop commit where this check passed. It is the `cloud-tests` job of
 # 11-test-acceptance.yaml, which runs after each merge and passes only when every cloud test block passed.
 greenCheck: cloud-tests
-# The `cloud-tests` check runs after each merge and takes about 9 to 14 minutes.
+# The acceptance suite in the `test-pr` workflow takes about 11 minutes.
 checkWaitMinutes: 25
 notShipped:
   - .ai/
