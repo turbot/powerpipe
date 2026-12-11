@@ -1,5 +1,6 @@
 # How Shipyard releases Powerpipe. It is a Go CLI: the release PR's merge builds it, then the tag publishes the GitHub
-# Release with its files, writes the Homebrew formula and the powerpipe.io changelog page, and starts the distro test.
+# Release with its files, writes the Homebrew formula and the powerpipe.io changelog page, and runs
+# the post-release test (.github/workflows/test-shipped.yml) with the release's version.
 kind: go-cli
 cadence: weekly
 product: Powerpipe
@@ -31,7 +32,7 @@ announce:
 # A release starts only from a develop commit where this check passed. It is the `cloud-tests` job of
 # 11-test-acceptance.yaml, which runs after each merge and passes only when every cloud test block passed.
 greenCheck: cloud-tests
-# The acceptance suite in the `ci` workflow takes about 11 minutes.
+# The `cloud-tests` check runs after each merge and takes about 9 to 14 minutes.
 checkWaitMinutes: 25
 notShipped:
   - .ai/

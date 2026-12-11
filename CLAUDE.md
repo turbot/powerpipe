@@ -322,7 +322,7 @@ Uncomment for local development against `../pipe-fittings`. **Re-comment before 
 - **Main branch**: `main` takes release PRs only (`release/<version>` → `main`)
 - **PR titles**: End with `closes #XXXX` for bug fixes
 - **Changelog line**: every PR into `develop` that changes a shipped file carries one `Changelog:` line in its body (the `shipyard/changelog-line` status, which `shipyard-pr.yml` posts). Files that ship nothing are listed in `.github/shipyard.yml` (`notShipped`)
-- **PR checks**: `09-ci.yaml` runs the lint and acceptance tests on every PR. Its `ci` job and `shipyard/changelog-line` are the two checks `develop` requires. Add a new test check as a job there and list it in the `ci` job's `needs`
+- **PR checks**: `test-pr.yml` runs the lint and acceptance tests on every PR. Its `ci` job and `shipyard/changelog-line` are the two checks `develop` requires today; its `test-pr` job posts the same result and `ci` follows it. Add a new test check as a job there and list it in the `test-pr` job's `needs`. `make test-pr` runs the same checks on a laptop (needs Docker and `golangci-lint`)
 - **Cloud tests**: a PR's jobs get no repo secret, so the tests in `snapshot.bats` and `database_precedence.bats` that use Turbot Pipes skip on a PR. The `cloud_test` job of `11-test-acceptance.yaml` runs them on each push to `develop` and `main`, with `SPIPETOOLS_TOKEN` from the `cloud-tests` environment (only `develop` and `main` can use it); a failure there is a red check on the commit, not on the PR. The `cloud-tests` job (`cloud_tests_result`) of that workflow reports one check on each push, passing only when every cloud block passed; `.github/shipyard.yml` names it in `greenCheck`, so a release starts only from a `develop` commit where it passed. The scheduled snapshot cleanup (`13-clean-ci-snapshots.yaml`) uses that environment too
 - **Small PRs**: One logical change per PR
 
@@ -356,7 +356,8 @@ merge to main: build ──► tag + GitHub Release ──► merge-back of main
                          └──► Linux distro test
 ```
 
-- `.github/shipyard.yml`: the whole release config: the kind (`go-cli`), the weekly cadence, the build (CGO image, arm runner, make targets), Homebrew, `notShipped`, the ask channel, the changelog page and the distro test after the ship.
+- `.github/shipyard.yml`: the whole release config: the kind (`go-cli`), the weekly cadence, the build (CGO image, arm runner, make targets), Homebrew, `notShipped`, the ask channel, and the changelog page.
+- `.github/workflows/test-shipped.yml` is the post-release test, the install test on four Linux distros. The release router starts it with the release's version after the ship; to run it for a released version by hand, `make test-shipped VERSION=v{x.y.z}`.
 - `.github/workflows/shipyard-release.yml` runs every release step (prep and cut, the release PR's tests and record, the ask, the ship, tag, Homebrew, page and announcement). `shipyard-pr.yml` is the Changelog line check. Both are the same in every Shipyard repo: never edit them.
 - The weekly start is central: no workflow here starts a release. It files the prep job when a shipped change waits. To start one sooner, a person adds the `release:now` label to a PR into `develop`, before it merges or within 3 hours after.
 - The release build runs `make dashboard_assets_archive` (the UI, built into `internal/dashboardassets/assets.tar.gz`) before goreleaser, and the release PR's tests run `make release_test`.
