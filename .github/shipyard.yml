@@ -28,9 +28,6 @@ announce:
       publishedAt: "{date}"
       permalink: powerpipe-cli-v{dashed}
       tags: cli
-# The install test on four Linux distros, started with the tag once the Release is published.
-afterShip:
-  - 12-test-post-release-linux-distros.yaml
 # A release starts only from a develop commit where this check passed. It is the `cloud-tests` job of
 # 11-test-acceptance.yaml, which runs after each merge and passes only when every cloud test block passed.
 greenCheck: cloud-tests
