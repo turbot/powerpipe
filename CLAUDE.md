@@ -356,7 +356,8 @@ merge to main: build ──► tag + GitHub Release ──► merge-back of main
                          └──► Linux distro test
 ```
 
-- `.github/shipyard.yml`: the whole release config: the kind (`go-cli`), the weekly cadence, the build (CGO image, arm runner, make targets), Homebrew, `notShipped`, the ask channel, the changelog page and the distro test after the ship.
+- `.github/shipyard.yml`: the whole release config: the kind (`go-cli`), the weekly cadence, the build (CGO image, arm runner, make targets), Homebrew, `notShipped`, the ask channel, and the changelog page.
+- `.github/workflows/test-shipped.yml` is the post-release test, the install test on four Linux distros. The release router starts it with the release's version after the ship; to run it for a released version by hand, `make test-shipped VERSION=v{x.y.z}`.
 - `.github/workflows/shipyard-release.yml` runs every release step (prep and cut, the release PR's tests and record, the ask, the ship, tag, Homebrew, page and announcement). `shipyard-pr.yml` is the Changelog line check. Both are the same in every Shipyard repo: never edit them.
 - The weekly start is central: no workflow here starts a release. It files the prep job when a shipped change waits. To start one sooner, a person adds the `release:now` label to a PR into `develop`, before it merges or within 3 hours after.
 - The release build runs `make dashboard_assets_archive` (the UI, built into `internal/dashboardassets/assets.tar.gz`) before goreleaser, and the release PR's tests run `make release_test`.
