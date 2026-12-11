@@ -16,8 +16,7 @@
       "scripts/install.sh"
     ]
   },
-  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router",
-    "autoMerge": true },
+  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
   "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
