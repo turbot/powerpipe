@@ -34,7 +34,7 @@ account.
 ## 2. The release PR
 
 `shipyard-release.yml` tests the candidate (`make release_test`), builds a snapshot, installs it and writes the record. The
-record also runs `09-ci.yaml` (lint and acceptance) on the PR's head when it has not run there. With a SHIP record, the
+record also runs `test-pr.yml` (lint and acceptance) on the PR's head when it has not run there. With a SHIP record, the
 record marks the PR ready for review and starts the ask in #powerpipe.
 `main` accepts the merge only when the record's `shipyard/release` status passes.
 One approver of `turbot/pipelings-release-approvers` approves it. Merge with a merge commit.

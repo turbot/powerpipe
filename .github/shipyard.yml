@@ -29,7 +29,7 @@ announce:
       publishedAt: "{date}"
       permalink: powerpipe-cli-v{dashed}
       tags: cli
-# The acceptance suite in the `ci` workflow takes about 11 minutes.
+# The acceptance suite in the `test-pr` workflow takes about 11 minutes.
 checkWaitMinutes: 25
 notShipped:
   - .ai/

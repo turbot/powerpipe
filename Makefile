@@ -30,6 +30,17 @@ release_test:
 	go test ./...
 	cd ui/dashboard && CI=true corepack yarn test --watchAll=false
 
+# The PR test (.github/workflows/test-pr.yml) on this machine: the checks that need no cloud account.
+# The lint, the Go unit tests, the dashboard UI's unit tests, and the acceptance tests in Docker (run-docker.sh
+# builds powerpipe in its image and runs the test files CI's matrix names, with no Pipes token (this target unsets it), so the tests that
+# use Turbot Pipes skip as they do on a pull request). Needs golangci-lint v2.11.4 (the version CI runs; other versions can stop the target at lint), Go, Node with corepack, and Docker.
+.PHONY: test-pr
+test-pr:
+	golangci-lint run --timeout=10m
+	go test ./...
+	cd ui/dashboard && corepack yarn install --immutable && CI=true corepack yarn test --watchAll=false
+	env -u SPIPETOOLS_TOKEN tests/acceptance/run-docker.sh
+
 # Runs the post-release test (.github/workflows/test-shipped.yml) for a released version: make test-shipped VERSION=1.6.1
 # (or v1.6.1). The workflow downloads that release's Linux archives and installs them on each distro. It runs on GitHub,
 # so `gh` must be logged in; the workflow file must be on the default branch.
