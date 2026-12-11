@@ -6,10 +6,6 @@ name: "Test PR"
 # Add a new PR check as a job here (or inside a workflow called from here) and
 # list it in the `test-pr` job's `needs`.
 #
-# The `ci` job posts the same result under the name the `develop` branch rule requires
-# today. It waits for `test-pr` and fails when it did not pass, so it follows the list
-# in `test-pr`'s `needs` with no change of its own. It goes once the rule requires `test-pr`.
-#
 # `make test-pr` runs the same checks on a laptop. Keep the two in step.
 #
 # No job here gets a repo secret: a pull request's workflows run before anyone reviews
@@ -47,24 +43,5 @@ jobs:
             case "$r" in
               success|skipped) ;;
               *) echo "::error::a needed job ended $r"; exit 1 ;;
-            esac
-          done
-
-  # Same result as test-pr, under the name the branch rule requires today.
-  ci:
-    name: ci
-    if: ${{ always() }}
-    needs: [test-pr]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Fail when test-pr did not pass
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "needed job results: $RESULTS"
-          for r in $RESULTS; do
-            case "$r" in
-              success) ;;
-              *) echo "::error::test-pr ended $r"; exit 1 ;;
             esac
           done
