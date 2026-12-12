@@ -4,8 +4,8 @@ version: 2
 # environments in .github/shipyard.yml, which builds only its own targets. The Linux binaries have a file each
 # (.goreleaser.linux-*.yml).
 #
-# MACOSX_DEPLOYMENT_TARGET keeps the oldest macOS the binaries start on what the releases built before this file had
-# (10.9 for amd64, 11.0 for arm64).
+# MACOSX_DEPLOYMENT_TARGET sets the oldest macOS the binaries record as supported, as the releases built before this file did
+# (10.9 for amd64, 11.0 for arm64). Go itself needs a newer macOS than that, so it is a recorded floor, not a tested one.
 
 # The archives are named after it (powerpipe.darwin.arm64.tar.gz), and the Homebrew formula reads those names.
 project_name: powerpipe

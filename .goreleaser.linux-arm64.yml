@@ -4,7 +4,7 @@ version: 2
 # family). It is one of the build environments in .github/shipyard.yml, which builds only its own targets: the other Linux
 # architecture and macOS have a goreleaser file of their own. (.goreleaser.yml is not the release's file: see its header.)
 #
-# goreleaser runs on the runner, and `gobinary` runs `go build` inside the image (scripts/go-in-manylinux.sh), because the
+# goreleaser runs on the runner, and `tool` runs `go build` inside the image (scripts/go-in-manylinux.sh), because the
 # image has the C compilers and no goreleaser. The image is pinned by digest: to move it, pull the newer
 # quay.io/pypa/manylinux_2_28_* image, read its digest, and change it in both Linux files.
 
@@ -14,7 +14,7 @@ project_name: powerpipe
 builds:
   - id: powerpipe-linux-arm64
     binary: powerpipe
-    gobinary: ./scripts/go-in-manylinux.sh
+    tool: ./scripts/go-in-manylinux.sh
     goos:
       - linux
     goarch:

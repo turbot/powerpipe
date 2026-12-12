@@ -6,7 +6,7 @@ cadence: weekly
 product: Powerpipe
 build:
   # The binaries link DuckDB with CGO, so each OS is built in an environment of its own (its goreleaser file builds only its own
-  # targets). The two Linux builds run goreleaser on a runner of their architecture, and its `gobinary` runs `go build` in the PyPA
+  # targets). The two Linux builds run goreleaser on a runner of their architecture, and its `tool` runs `go build` in the PyPA
   # manylinux_2_28 image pinned by digest (scripts/go-in-manylinux.sh): that image has no goreleaser, so it is not named here as
   # `image`. macOS builds on a macOS runner with its own compiler.
   cgo: true

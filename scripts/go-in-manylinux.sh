@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The `go` that goreleaser runs for the Linux release builds (`gobinary` in .goreleaser.linux-*.yml).
+# The `go` that goreleaser runs for the Linux release builds (`tool` in .goreleaser.linux-*.yml).
 #
 # Powerpipe links DuckDB with cgo, so a Linux binary needs the glibc of the machine that built it. To run on RHEL 8 and its
 # family (glibc 2.28), `go build` runs inside the PyPA manylinux_2_28 image, named by MANYLINUX_IMAGE and pinned by digest.
