@@ -1,0 +1,65 @@
+version: 2
+
+# The macOS binaries of a release (arm64 and amd64), built on a macOS runner with its own compiler: one of the build
+# environments in .github/shipyard.yml, which builds only its own targets. The Linux binaries have a file each
+# (.goreleaser.linux-*.yml).
+#
+# MACOSX_DEPLOYMENT_TARGET keeps the oldest macOS the binaries start on what the releases built before this file had
+# (10.9 for amd64, 11.0 for arm64).
+
+# The archives are named after it (powerpipe.darwin.arm64.tar.gz), and the Homebrew formula reads those names.
+project_name: powerpipe
+
+builds:
+  - id: powerpipe-darwin-arm64
+    binary: powerpipe
+    goos:
+      - darwin
+    goarch:
+      - arm64
+
+    env:
+      - CC=clang
+      - CXX=clang++
+      - CGO_ENABLED=1
+      - MACOSX_DEPLOYMENT_TARGET=11.0
+
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.date={{.Date}} -X main.commit={{.Commit}} -X main.builtBy=goreleaser
+
+  - id: powerpipe-darwin-amd64
+    binary: powerpipe
+    goos:
+      - darwin
+    goarch:
+      - amd64
+
+    env:
+      - CC=clang
+      - CXX=clang++
+      - CGO_ENABLED=1
+      - MACOSX_DEPLOYMENT_TARGET=10.9
+
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.date={{.Date}} -X main.commit={{.Commit}} -X main.builtBy=goreleaser
+
+archives:
+  - format: tar.gz
+    id: homebrew
+    name_template: "{{ .ProjectName }}.{{ .Os }}.{{ .Arch }}"
+    files:
+      - none*
+
+# it is necessary to specify the name_template of the snapshot, or else the snapshot gets created with
+# two dash(-) which results in a 500 error while downloading
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  disable: true
+
+release:
+  prerelease: auto
