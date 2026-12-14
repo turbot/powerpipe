@@ -12,7 +12,8 @@
       ".epics/*/epic.md",
       ".epics/*/decisions.md",
       ".epics/*/design/**",
-      ".goreleaser.yml",
+      ".goreleaser*.yml",
+      "scripts/go-in-manylinux.sh",
       "scripts/install.sh"
     ]
   },

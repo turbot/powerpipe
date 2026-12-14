@@ -5,12 +5,25 @@ kind: go-cli
 cadence: weekly
 product: Powerpipe
 build:
-  # The darwin and linux binaries link with CGO, cross-compiled in this image.
+  # The binaries link DuckDB with CGO, so each OS is built in an environment of its own (its goreleaser file builds only its own
+  # targets). The two Linux builds run goreleaser on a runner of their architecture, and its `tool` runs `go build` in the PyPA
+  # manylinux_2_28 image pinned by digest (scripts/go-in-manylinux.sh): that image has no goreleaser, so it is not named here as
+  # `image`. macOS builds on a macOS runner with its own compiler.
   cgo: true
-  image: ghcr.io/turbot/goreleaser-cross:gcc13-osxcross-20251006102018
-  # The linux-arm64 CGO binary links only on an arm machine.
-  runner: ubuntu-24.04-arm
-  platform: linux/arm64
+  environments:
+    - name: linux-amd64
+      runner: ubuntu-24.04
+      goreleaser: .goreleaser.linux-amd64.yml
+    - name: linux-arm64
+      runner: ubuntu-24.04-arm
+      goreleaser: .goreleaser.linux-arm64.yml
+    - name: darwin
+      runner: macos-latest
+      goreleaser: .goreleaser.darwin.yml
+  # The newest glibc and GLIBCXX a Linux binary may need (RHEL 8 and its family): a release whose binary needs more is stopped
+  # before anything is published. The same check holds each binary's Go version to the `toolchain` line of go.mod.
+  glibc: "2.28"
+  glibcxx: "3.4.25"
   # The dashboard UI, built into the archive the binary embeds, before the tests and the build.
   make: dashboard_assets_archive
   # The Go unit tests and the dashboard UI's unit tests.
