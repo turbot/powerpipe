@@ -48,9 +48,11 @@ jobs:
           cd ui/dashboard
           yarn test --watchAll=false
 
+  # Builds the Linux amd64 archive the acceptance tests run on, as the release builds it: goreleaser with the release's own
+  # file, whose `tool` runs `go build` in the manylinux_2_28 image (scripts/go-in-manylinux.sh). Nothing is published.
   goreleaser:
     name: Build
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -58,28 +60,11 @@ jobs:
           path: powerpipe
           # no ref: the run's own commit (github.sha), not the tip of a branch a later push moves
 
-      - name: Checkout Pipe Fittings Components repository
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-        with:
-          repository: turbot/pipe-fittings
-          path: pipe-fittings
-          ref: develop
-
       - name: Run CLI Unit Tests
         run: |
           cd powerpipe
           go clean -testcache
           go test -timeout 30s ./... -test.v
-
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
-
-      - name: Install Docker (if needed)
-        run: |
-          if ! command -v docker &> /dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y docker.io
-          fi
 
       - name: Verify Docker installation
         run: |
@@ -91,18 +76,24 @@ jobs:
           go-version: '1.26.11'
           cache: false # setup-go v4 caches by default, do not change this parameter, check golangci-lint-action doc: https://github.com/golangci/golangci-lint-action/pull/704
 
+      # The same goreleaser version as the release (the goreleaser-version input of Shipyard's build workflow).
+      - name: Install goreleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.3
+          install-only: true
+
       - name: Build
         run: |-
           cd powerpipe
-          make release-dry-run
+          goreleaser release --snapshot --clean --skip=publish,announce,validate --config .goreleaser.linux-amd64.yml
 
       - name: Move build artifacts
         run: |
           ls -al $GITHUB_WORKSPACE/powerpipe
-          sudo chown -R runner:docker $GITHUB_WORKSPACE/powerpipe/dist
           mkdir ~/artifacts
           mv $GITHUB_WORKSPACE/powerpipe/dist/powerpipe.linux.amd64.tar.gz ~/artifacts/linux.tar.gz
-          mv $GITHUB_WORKSPACE/powerpipe/dist/powerpipe.darwin.amd64.tar.gz ~/artifacts/darwin.tar.gz
 
       - name: List Build Artifacts
         run: ls -l ~/artifacts
@@ -112,13 +103,6 @@ jobs:
         with:
           name: build-artifact-linux
           path: ~/artifacts/linux.tar.gz
-          if-no-files-found: error
-
-      - name: Save MacOS Build Artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: build-artifact-darwin
-          path: ~/artifacts/darwin.tar.gz
           if-no-files-found: error
 
   acceptance_test:
@@ -177,30 +161,11 @@ jobs:
           name: build-artifact-linux
           path: ~/artifacts
 
-      - name: Download Darwin Build Artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: ${{ matrix.platform == 'macos-latest' }}
-        with:
-          name: build-artifact-darwin
-          path: ~/artifacts
-
-      - name: Extract Darwin Artifacts and Install Binary
-        if: ${{ matrix.platform == 'macos-latest' }}
-        run: |
-          mkdir ~/build
-          tar -xf ~/artifacts/darwin.tar.gz -C ~/build
-
       - name: Extract Ubuntu Artifacts and Install Binary
         if: ${{ matrix.platform == 'ubuntu-latest' }}
         run: |
           mkdir ~/build
           tar -xf ~/artifacts/linux.tar.gz -C ~/build
-      
-      - name: Install Steampipe(Darwin)
-        if: ${{ matrix.platform == 'macos-latest' }}
-        run: |
-          brew install turbot/tap/steampipe
-          steampipe -v
 
       - name: Install Steampipe(Linux)
         if: ${{ matrix.platform == 'ubuntu-latest' }}
@@ -370,10 +335,4 @@ jobs:
         uses: geekyeggo/delete-artifact@f275313e70c08f6120db482d7a6b98377786765b # v5.1.0
         with:
           name: build-artifact-linux
-          failOnError: true
-
-      - name: Clean up Darwin Build
-        uses: geekyeggo/delete-artifact@f275313e70c08f6120db482d7a6b98377786765b # v5.1.0
-        with:
-          name: build-artifact-darwin
           failOnError: true

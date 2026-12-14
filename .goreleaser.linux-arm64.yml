@@ -2,7 +2,8 @@ version: 2
 
 # The arm64 Linux binary of a release, built in the PyPA manylinux_2_28 image so it needs glibc 2.28 or older (RHEL 8 and its
 # family). It is one of the build environments in .github/shipyard.yml, which builds only its own targets: the other Linux
-# architecture and macOS have a goreleaser file of their own. (.goreleaser.yml is not the release's file: see its header.)
+# architecture and macOS have a goreleaser file of their own. CI's acceptance-test build (.github/workflows/11-test-acceptance.yaml)
+# runs the amd64 file too.
 #
 # goreleaser runs on the runner, and `tool` runs `go build` inside the image (scripts/go-in-manylinux.sh), because the
 # image has the C compilers and no goreleaser. The image is pinned by digest: to move it, pull the newer
