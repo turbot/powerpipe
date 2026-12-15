@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -125,11 +126,25 @@ func runDetectionTarget(t *testing.T, name string, createTables ...string) (*das
 	return tree, string(text)
 }
 
+// failedDetections counts the detections, in a group and the groups inside it, whose query failed
+func failedDetections(g *dashboardexecute.DetectionBenchmarkDisplay) int {
+	count := 0
+	for _, run := range g.DetectionRuns {
+		if run.GetError() != nil {
+			count++
+		}
+	}
+	for _, child := range g.Groups {
+		count += failedDetections(child)
+	}
+	return count
+}
+
 // every detection in a benchmark fails: no panic, and each detection shows its own error
 func TestDetectionBenchmark_EveryDetectionFails(t *testing.T) {
 	tree, text := runDetectionTarget(t, "all")
 
-	if got := tree.Root.ErrorCount(); got != 3 {
+	if got := failedDetections(tree.Root); got != 3 {
 		t.Errorf("expected 3 failed detections, got %d\n%s", got, text)
 	}
 	// a detection's own error names the table that does not exist: SQLite says `no such table: <name>`
@@ -148,7 +163,7 @@ func TestDetectionBenchmark_EveryDetectionFails(t *testing.T) {
 func TestDetection_Fails(t *testing.T) {
 	tree, text := runDetectionTarget(t, "top")
 
-	if got := tree.Root.ErrorCount(); got != 1 {
+	if got := failedDetections(tree.Root); got != 1 {
 		t.Errorf("expected 1 failed detection, got %d\n%s", got, text)
 	}
 	if !strings.Contains(text, "no such table: other_log") {
@@ -162,7 +177,7 @@ func TestDetectionBenchmark_WithData(t *testing.T) {
 		"create table nginx_access_log (path text)",
 		"insert into nginx_access_log values ('/a'), ('/b')")
 
-	if got := tree.Root.ErrorCount(); got != 1 {
+	if got := failedDetections(tree.Root); got != 1 {
 		t.Errorf("expected only the detection of the missing table to fail, got %d\n%s", got, text)
 	}
 	if !strings.Contains(text, "no such table: other_log") {
@@ -171,8 +186,10 @@ func TestDetectionBenchmark_WithData(t *testing.T) {
 	if strings.Contains(text, "no such table: nginx_access_log") {
 		t.Errorf("a detection with data must not show an error\n%s", text)
 	}
-	// the results of the two detections with data are counted
-	if !strings.Contains(text, "COUNT") || !strings.Contains(text, "2") {
-		t.Errorf("expected the count of the detection results\n%s", text)
+	// each detection with data shows its two rows, and the total counts them
+	for _, line := range []string{`First \.+ 2`, `Second \.+ 2`, `COUNT \.+ 4`} {
+		if !regexp.MustCompile(line).MatchString(text) {
+			t.Errorf("expected a line matching %q\n%s", line, text)
+		}
 	}
 }
