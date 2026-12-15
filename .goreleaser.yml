@@ -1,5 +1,10 @@
 version: 2
 
+# Not the release's file. The release (.github/shipyard.yml) builds each OS in its own environment, with its own file:
+# .goreleaser.linux-amd64.yml, .goreleaser.linux-arm64.yml and .goreleaser.darwin.yml. This file is what `make release-dry-run`
+# builds, in the Turbot-made cross-compile image, for the acceptance tests in .github/workflows/11-test-acceptance.yaml. Its
+# Linux binaries need glibc 2.34, so nothing that ships comes from it.
+
 # The archives are named after it (powerpipe.darwin.arm64.tar.gz), and the Homebrew formula reads those names: set here, so
 # the name never depends on the checkout's folder or remote.
 project_name: powerpipe

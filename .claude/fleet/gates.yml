@@ -78,7 +78,7 @@ kinds:
     checks: [build, acceptance]
     show: [test]
   workflows:
-    paths: [".github/**", ".goreleaser.yml", "Makefile", "scripts/**", ".gitignore", ".gitmodules"]
+    paths: [".github/**", ".goreleaser*.yml", "Makefile", "scripts/**", ".gitignore", ".gitmodules"]
     show: [none]
   docs:
     paths: ["**/*.md", ".ai/**", ".claude/**", "images/**", "LICENSE"]

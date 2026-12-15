@@ -1,0 +1,55 @@
+version: 2
+
+# The amd64 Linux binary of a release, built in the PyPA manylinux_2_28 image so it needs glibc 2.28 or older (RHEL 8 and its
+# family). It is one of the build environments in .github/shipyard.yml, which builds only its own targets: the other Linux
+# architecture and macOS have a goreleaser file of their own. (.goreleaser.yml is not the release's file: see its header.)
+#
+# goreleaser runs on the runner, and `tool` runs `go build` inside the image (scripts/go-in-manylinux.sh), because the
+# image has the C compilers and no goreleaser. The image is pinned by digest: to move it, pull the newer
+# quay.io/pypa/manylinux_2_28_* image, read its digest, and change it in both Linux files.
+
+# The archives are named after it (powerpipe.linux.amd64.tar.gz), and the Homebrew formula reads those names.
+project_name: powerpipe
+
+builds:
+  - id: powerpipe-linux-amd64
+    binary: powerpipe
+    tool: ./scripts/go-in-manylinux.sh
+    goos:
+      - linux
+    goarch:
+      - amd64
+
+    env:
+      - MANYLINUX_IMAGE=quay.io/pypa/manylinux_2_28_x86_64@sha256:0f9ea13290d1f6b5c77cffbade29e127b0b1905a240afa4d79a18f5276c1a08d
+      - CC=gcc
+      - CXX=g++
+      - CGO_ENABLED=1
+      - GOFLAGS=
+      - CGO_LDFLAGS=
+
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.date={{.Date}} -X main.commit={{.Commit}} -X main.builtBy=goreleaser
+
+    tags: []
+
+archives:
+  - format: tar.gz
+    id: homebrew
+    name_template: "{{ .ProjectName }}.{{ .Os }}.{{ .Arch }}"
+    files:
+      - none*
+
+# it is necessary to specify the name_template of the snapshot, or else the snapshot gets created with
+# two dash(-) which results in a 500 error while downloading
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  disable: true
+
+release:
+  prerelease: auto

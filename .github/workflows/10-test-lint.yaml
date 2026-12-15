@@ -7,7 +7,7 @@ on:
       - main
       - "v*"
   workflow_dispatch:
-  # Pull requests run this through 09-ci.yaml, so the lint job runs once per PR.
+  # Pull requests run this through test-pr.yml, so the lint job runs once per PR.
   workflow_call:
 
 permissions:
