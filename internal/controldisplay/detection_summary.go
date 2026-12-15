@@ -54,7 +54,7 @@ func getRowCount(group *dashboardexecute.DetectionBenchmarkDisplay, count int) i
 		count += getRowCount(subGroup, count)
 	}
 	for _, run := range group.DetectionRuns {
-		count += len(run.Data.Rows)
+		count += len(run.ResultData().Rows)
 	}
 	return count
 }
