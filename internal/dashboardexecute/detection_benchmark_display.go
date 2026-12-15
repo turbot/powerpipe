@@ -129,7 +129,7 @@ func (r *DetectionBenchmarkDisplay) SetSummary() {
 		}
 	}
 	for _, run := range r.DetectionRuns {
-		r.Summary.Count = len(run.Data.Rows)
+		r.Summary.Count = len(run.ResultData().Rows)
 	}
 }
 
@@ -186,6 +186,20 @@ func (r *DetectionBenchmarkDisplay) GetRunByName(name string) *DetectionRun {
 		}
 	}
 	return nil
+}
+
+// ErrorCount returns the number of detections, in this group and its child groups, whose query failed
+func (r *DetectionBenchmarkDisplay) ErrorCount() int {
+	count := 0
+	for _, run := range r.DetectionRuns {
+		if run.GetError() != nil {
+			count++
+		}
+	}
+	for _, g := range r.Groups {
+		count += g.ErrorCount()
+	}
+	return count
 }
 
 func (r *DetectionBenchmarkDisplay) RunCount() int {

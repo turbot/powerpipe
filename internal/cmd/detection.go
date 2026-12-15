@@ -178,6 +178,18 @@ func detectionRunWithInitData[T DetectionTarget](cmd *cobra.Command, initData *c
 		//nolint:forbidigo // Intentional UI output
 		fmt.Printf("\n%s\n", strings.Join(exportMsg, "\n"))
 	}
+
+	// a detection whose query failed has been shown with its own error, and the run has still failed
+	exitCode = detectionExitCode(exitCode, tree.Root.ErrorCount())
+}
+
+// detectionExitCode returns the exit code for a detection or detection benchmark run which displayed its results:
+// an exit code already set stands, otherwise the run fails if any detection's query failed
+func detectionExitCode(current int, failedDetections int) int {
+	if current == 0 && failedDetections > 0 {
+		return constants.ExitCodeControlsError
+	}
+	return current
 }
 
 // validate the args and extract a detection name, if provided

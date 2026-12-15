@@ -58,7 +58,7 @@ func (r DetectionRenderer) parentIndent() string {
 // indent before first result
 func (r DetectionRenderer) preResultIndent() string {
 	// when we do not have any rows, do not add a '|' to indent
-	if viper.GetBool(constants.ArgDryRun) || len(r.run.Data.Rows) == 0 {
+	if viper.GetBool(constants.ArgDryRun) || len(r.run.ResultData().Rows) == 0 {
 		return r.parentIndent()
 	}
 	return r.parentIndent() + "| "
@@ -76,7 +76,8 @@ func (r DetectionRenderer) postResultIndent() string {
 
 func (r DetectionRenderer) Render() string {
 	var detectionStrings []string
-	failedCount := len(r.run.Data.Rows)
+	data := r.run.ResultData()
+	failedCount := len(data.Rows)
 	// use group heading renderer to render the control title and counts
 
 	headingRenderer := NewDetectionGroupHeadingRenderer(typehelpers.SafeString(r.run.Resource.GetTitle()),
@@ -98,7 +99,7 @@ func (r DetectionRenderer) Render() string {
 
 	// if the control is in error, render an error
 	if r.run.GetError() != nil {
-		errorRenderer := NewErrorRenderer(r.run.GetError(), r.width, r.parentIndent())
+		errorRenderer := NewFullErrorRenderer(r.run.GetError(), r.parentIndent())
 		detectionStrings = append(detectionStrings,
 			errorRenderer.Render(),
 			// newline after error
@@ -107,10 +108,10 @@ func (r DetectionRenderer) Render() string {
 
 	// now render the results (if any)
 	var resultStrings []string
-	for _, row := range r.run.Data.Rows {
+	for _, row := range data.Rows {
 		// build dimension
-		var dimensions = make([]controlexecute.Dimension, len(r.run.Data.Columns))
-		for i, c := range r.run.Data.Columns {
+		var dimensions = make([]controlexecute.Dimension, len(data.Columns))
+		for i, c := range data.Columns {
 			dimensions[i] = controlexecute.Dimension{
 				Key:     c.Name,
 				SqlType: c.DataType,
@@ -148,7 +149,7 @@ func (r DetectionRenderer) Render() string {
 	// newline after results
 	if len(resultStrings) > 0 {
 		detectionStrings = append(detectionStrings, resultStrings...)
-		if len(r.run.Data.Rows) > 0 || r.run.GetError() != nil {
+		if len(data.Rows) > 0 || r.run.GetError() != nil {
 			detectionStrings = append(detectionStrings, formattedPostResultIndent)
 		}
 	}
