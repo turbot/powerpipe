@@ -1,3 +1,7 @@
+## [1.9.3] - 2026-12-15
+
+- Powerpipe's Linux binaries (amd64 and arm64) now run on systems with glibc 2.28, such as RHEL 8. (#1373)
+
 ## [1.9.2] - 2026-12-11
 
 This release changes only internal code, with nothing a user sees.
