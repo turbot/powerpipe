@@ -1,6 +1,5 @@
 OUTPUT_DIR?=/usr/local/bin
 PACKAGE_NAME          := github.com/turbot/powerpipe
-GOLANG_CROSS_VERSION  ?= gcc13-osxcross-20251006102018
 
 .PHONY: build
 build:
@@ -53,20 +52,6 @@ test-shipped:
 all:
 	$(MAKE) build
 	$(MAKE) dashboard_assets
-
-.PHONY: release-dry-run
-release-dry-run:
-	@docker run \
-		--rm \
-		--platform=linux/arm64 \
-		-e CGO_ENABLED=1 \
-		-v /var/run/docker.sock:/var/run/docker.sock \
-		-v `pwd`:/go/src/powerpipe \
-		-v `pwd`/../pipe-fittings:/go/src/pipe-fittings \
-		-w /go/src/powerpipe \
-		ghcr.io/turbot/goreleaser-cross:${GOLANG_CROSS_VERSION} \
-		--clean --skip=validate --skip=publish --snapshot
-
 
 # Run the test generator to create the acceptance tests(update the paths in main function in tests/acceptance/test_generator/generate.go)
 build-tests:
