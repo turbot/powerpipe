@@ -60,8 +60,14 @@ func checkThreatModel(doc, root string) []string {
 			problems = append(problems, "does not say '"+phrase+"'")
 		}
 	}
+	// os.Root keeps a named path inside root, so a path in the document cannot reach outside the repo
+	repo, err := os.OpenRoot(root)
+	if err != nil {
+		return append(problems, "the repo root cannot be opened: "+err.Error())
+	}
+	defer func() { _ = repo.Close() }()
 	for _, m := range threatModelPath.FindAllStringSubmatch(doc, -1) {
-		if _, err := os.Stat(filepath.Join(root, m[1])); err != nil {
+		if _, err := repo.Stat(m[1]); err != nil {
 			problems = append(problems, "names a path that does not exist: "+m[1])
 		}
 	}
@@ -120,7 +126,7 @@ func TestCheckThreatModel_FindsProblems(t *testing.T) {
 		if c.symbol != "webSocketOriginCheck" {
 			content += "// " + c.symbol + "\n"
 		}
-		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
