@@ -22,6 +22,7 @@ var threatModelPhrases = []string{
 	"--listen network",
 	"no authentication",
 	"DNS rebinding",
+	"DNS rebinding is not blocked",
 	"--allowed-hosts",
 	"application/json",
 	"64 KiB",

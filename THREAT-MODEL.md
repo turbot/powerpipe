@@ -9,7 +9,7 @@ The server (`powerpipe server`) serves dashboards, queries and benchmark runs ov
 ## Assets
 
 - **Database credentials and connection strings.** They come from `--database`, `POWERPIPE_DATABASE`, a mod's `database` setting and the connection config files. The server holds open connections made with them, so anyone who can make the server run a query can use them.
-- **The Pipes token.** `--pipes-token`, `PIPES_TOKEN`, or the token that `powerpipe login` writes to `~/.powerpipe/internal/`. It opens the user's Turbot Pipes workspaces.
+- **The Pipes token.** `--pipes-token`, `PIPES_TOKEN`, or the token file that `powerpipe login` writes in the user's home folder. It opens the user's Turbot Pipes workspaces.
 - **Query results.** Dashboards, controls and benchmarks return the user's cloud configuration and findings, which are often sensitive.
 - **The user's machine.** A mod is code that the server runs: its queries run against the database, and a mod's files are read from the local disk.
 
@@ -20,7 +20,7 @@ The server (`powerpipe server`) serves dashboards, queries and benchmark runs ov
 | `powerpipe server` HTTP, `--listen local` (the default) | Processes on this machine, and web pages in the user's browser | Host allow-list | `allowedHostMiddleware` in `internal/service/api/host.go`, installed by `newRouter` in `internal/service/api/api.go` |
 | `powerpipe server` WebSocket (`/ws`), either listen mode | Any page the user's browser opens, and clients that are not browsers | Origin check | `webSocketOriginCheck` in `internal/service/api/origin.go` |
 | Benchmark run API (`POST /api/v0/benchmark/:benchmark_name/run` and the run URLs), either listen mode | The same as the HTTP server | JSON-only POST, 64 KiB body limit | `registerBenchmarkRun` in `internal/service/api/benchmark_run.go`, `maxRequestBodySize` in `internal/service/api/api.go` |
-| `powerpipe server --listen network` | Every host that can reach the port | None: see below | `internal/service/api/api.go` |
+| `powerpipe server --listen network` | Every host that can reach the port | None, and none against DNS rebinding either: see below | `internal/service/api/api.go` |
 | `powerpipe benchmark run --host` | The user runs it, and it calls the server at the URL given | The user chooses the URL: it sends no credentials | `internal/benchmarkrun/client.go` |
 | `powerpipe mod install` from git | The mod's author, and whoever controls the git host | None beyond the user naming the mod | `internal/cmd/mod.go`, and the mod installer in pipe-fittings |
 | Dashboard assets | The build that made the binary | Embedded in the binary: no network download at run time | `Ensure` in `internal/dashboardassets/ensure.go` |
@@ -30,7 +30,7 @@ The server (`powerpipe server`) serves dashboards, queries and benchmark runs ov
 
 ### A web page against a server that listens on localhost (DNS rebinding)
 
-A page can point its own domain at `127.0.0.1` and then call the local server as a page of the same origin, which the browser allows. Its requests still carry its own domain in the `Host` header. With `--listen local`, `allowedHostMiddleware` rejects any request whose `Host` is not `localhost`, a loopback IP, or a name in `--allowed-hosts` (a name that starts with a dot also matches its subdomains). It is installed on the router before any route group, so it covers the API, the assets and `/ws`. A request with no `Host` is not from a browser and passes. With `--listen network` it is not installed, because the server is meant to answer for other host names.
+A page can point its own domain at `127.0.0.1` and then call the local server as a page of the same origin, which the browser allows. Its requests still carry its own domain in the `Host` header. With `--listen local`, `allowedHostMiddleware` rejects any request whose `Host` is not `localhost`, a loopback IP, or a name in `--allowed-hosts` (a name that starts with a dot also matches its subdomains). It is installed on the router before any route group, so it covers the API, the assets and `/ws`. A request with no `Host` is not from a browser and passes. With `--listen network` it is not installed, because the server is meant to answer for other host names, so DNS rebinding is not blocked in that mode.
 
 Where: `internal/service/api/host.go` (`allowedHostMiddleware`, `ParseAllowedHosts`), `internal/service/api/api.go` (`newRouter`).
 
@@ -48,7 +48,7 @@ Where: `internal/service/api/benchmark_run.go` (`registerBenchmarkRun`), `intern
 
 ### A host on the network against `--listen network`
 
-`powerpipe server --listen network` listens on all interfaces and has **no authentication, by design**. Anyone who can reach the port can open dashboards, read their results, start benchmark runs and read their snapshots, with the server's database credentials and Pipes token. The Origin check and the JSON-only POST stop a browser page from being used as the route in, but they do not stop a client on the network that calls the server directly. The user who chooses `--listen network` is responsible for the network around it: a firewall, a private network, or a reverse proxy that authenticates callers (name the proxy's domain with `--allowed-hosts`).
+`powerpipe server --listen network` listens on all interfaces and has **no authentication, by design**. Anyone who can reach the port can open dashboards, read their results, start benchmark runs and read their snapshots, with the server's database credentials and Pipes token. The Host allow-list is off in this mode, and the Origin check and the JSON-only POST do not stand in for it. They stop a page on another site from using the server, but a page whose domain is rebound to the server's address is a page of the same origin: its `Host` and `Origin` match, its JSON POST needs no preflight, and it can read the responses. So in this mode a browser on a network that can reach the server is no safer than a client that calls the server directly. The user who chooses `--listen network` is responsible for the network around it: a firewall or a private network is not enough against a rebinding page in a browser inside it, so use a reverse proxy that authenticates callers and checks the `Host` header (name its domain with `--allowed-hosts`, which the Origin check reads), or use `--listen local`.
 
 Where: `internal/service/api/api.go` (`Start` chooses the listen address), `internal/cmd/server.go` (the `--listen` flag).
 
