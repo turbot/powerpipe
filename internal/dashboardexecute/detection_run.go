@@ -39,6 +39,16 @@ type DetectionRun struct {
 func (r *DetectionRun) IsExecutionTreeNode() {
 }
 
+// ResultData returns the columns and rows the detection's query returned.
+// It is never nil: a detection whose query failed (or has not run) has no Data, and returns empty data,
+// so that callers can read the rows without a nil check. The failure itself is in GetError.
+func (r *DetectionRun) ResultData() *dashboardtypes.LeafData {
+	if r.Data == nil {
+		return &dashboardtypes.LeafData{}
+	}
+	return r.Data
+}
+
 func (r *DetectionRun) GetChildren() []controlexecute.ExecutionTreeNode {
 	return nil
 }
