@@ -17,6 +17,9 @@ func (l *DashboardChartLegend) Equals(other *DashboardChartLegend) bool {
 }
 
 func (l *DashboardChartLegend) Merge(other *DashboardChartLegend) {
+	if other == nil {
+		return
+	}
 	if l.Display == nil {
 		l.Display = other.Display
 	}
