@@ -1,3 +1,7 @@
+## [1.9.4] - 2026-12-22
+
+- Fixed `benchmark run` and `detection run` crashing with a nil pointer when a detection's query fails; each detection now shows its own error and the command exits 2. (#1379)
+
 ## [1.9.3] - 2026-12-15
 
 - Powerpipe's Linux binaries (amd64 and arm64) now run on systems with glibc 2.28, such as RHEL 8. (#1373)
