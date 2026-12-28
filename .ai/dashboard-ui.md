@@ -11,7 +11,7 @@
 - **Graphs**: React Flow (`reactflow`) + dagre layout
 - **Styling**: Tailwind CSS 3 with custom CSS variable themes
 - **Storybook**: Available for component development (`yarn storybook`)
-- **Node**: >= 20 required
+- **Node**: 20.19 or later on 20, or 22.12 or later (the build tools `require()` an ESM-only package)
 
 ## Source Tree
 

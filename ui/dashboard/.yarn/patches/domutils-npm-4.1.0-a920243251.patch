@@ -1,0 +1,12 @@
+diff --git a/dist/index.js b/dist/index.js
+index 6ad123e0a01223041414bdc70c94fc6e0815e1c2..591c0fcc543c7377a22fc4cee96bd22c9eebbf16 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -5,4 +5,6 @@ export * from "./manipulation.js";
+ export * from "./querying.js";
+ export * from "./stringify.js";
+ export * from "./traversal.js";
++// powerpipe: domutils 2 also exported these; css-select 4 reads them off this module (adapter.isTag).
++export { isTag, isCDATA, isText, isComment, isDocument, hasChildren } from "domhandler";
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file

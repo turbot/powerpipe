@@ -167,10 +167,11 @@
     "echarts": "6.1.0",
     "@tootallnate/once": "2.0.1",
     "webpack-dev-middleware@^6.1.2": "7.4.6",
-    "webpack-dev-middleware@^7.4.2": "7.4.6"
+    "webpack-dev-middleware@^7.4.2": "7.4.6",
+    "domutils": "patch:domutils@npm%3A4.1.0#~/.yarn/patches/domutils-npm-4.1.0-a920243251.patch"
   },
   "engines": {
-    "node": ">=20",
+    "node": "^20.19.0 || >=22.12.0",
     "npm": ">=8"
   }
 }
